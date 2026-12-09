@@ -1,7 +1,3 @@
-
-
-```sql
-
 PRAGMA foreign_keys = ON;
 
 DROP TABLE IF EXISTS suministros;
@@ -17,7 +13,7 @@ CREATE TABLE categorias (
 );
 
 CREATE TABLE ciudades (
-    codigo_ciudad INTEGER PRIMARY KEY,
+    codigo_ciudad TEXT PRIMARY KEY,
     nombre TEXT NOT NULL
         CHECK (length(trim(nombre)) > 0),
     provincia TEXT NOT NULL
@@ -31,7 +27,7 @@ CREATE TABLE proveedores (
         CHECK (length(trim(nombre)) > 0),
     direccion TEXT NOT NULL
         CHECK (length(trim(direccion)) > 0),
-    codigo_ciudad INTEGER NOT NULL,
+    codigo_ciudad TEXT NOT NULL,
     FOREIGN KEY (codigo_ciudad)
         REFERENCES ciudades(codigo_ciudad)
 );
@@ -43,14 +39,14 @@ CREATE TABLE piezas (
     color TEXT NOT NULL
         CHECK (length(trim(color)) > 0),
     precio NUMERIC NOT NULL
-        CHECK (precio >= 0),
+        CHECK (precio > 0),
     codigo_categoria TEXT NOT NULL,
     FOREIGN KEY (codigo_categoria)
         REFERENCES categorias(codigo_categoria)
 );
 
 CREATE TABLE suministros (
-    id_suministro INTEGER PRIMARY KEY,
+    id_suministro TEXT PRIMARY KEY,
     codigo_proveedor TEXT NOT NULL,
     codigo_pieza TEXT NOT NULL,
     fecha TEXT NOT NULL,
@@ -61,4 +57,3 @@ CREATE TABLE suministros (
     FOREIGN KEY (codigo_pieza)
         REFERENCES piezas(codigo_pieza)
 );
-```
