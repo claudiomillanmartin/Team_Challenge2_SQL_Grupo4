@@ -1,26 +1,3 @@
-'''
-#Paso 0: Se ha creado un archivo sql con las consultas CREATE TABLE que crean las tablas, los campos y sus requirements
-
-#Paso 1: importo librerías
-import pandas as pd
-import sqlite3
-
-#Paso 2: creo la base de datos y el cursor
-conexion = sqlite3.connect("shoppy.db")
-cursor_shoppy = conexion.cursor()
-
-#Paso 3: abro el archivo sql y lo leo para crear las tablas
-archivo = open("sql/01_esquema.sql", "r", encoding="utf-8")
-texto_sql = archivo.read()
-archivo.close()
-
-#Paso 4: ejecuto el script sql en la base de datos
-cursor_shoppy.executescript(texto_sql)
-
-#Paso 5: guardo y cierro
-conexion.commit()
-conexion.close()
-'''
 '''Enunciado:
 No tenemos datos reales de Shoppy, así que los generáis con la librería Faker en un script `generar_datos.py`
 que cree `data/shoppy.db` desde cero ejecutando vuestro esquema. Como mínimo:
@@ -101,8 +78,8 @@ tipos_categoria = [ # Esta lista se la pedí a ChatGPT
 num_categorias = len(tipos_categoria)
 
 for n in range(num_categorias):
-    cod_categoria = crear_codigo("categorias", n + 1)
-    nombre_categoria = tipos_categoria[n]
+    codigo_categoria = crear_codigo("categorias", n + 1)
+    nombre = tipos_categoria[n]
     categorias.append((cod_categoria, nombre_categoria))
 
 # print(categorias)
@@ -168,12 +145,12 @@ ciudades_base = {
 ciudades = []
 n = 1 #el número en el que empezamos
 
-for nombre_provincia, lista_ciudades in ciudades_base.items():
-    for nombre_ciudad in lista_ciudades: #una vez "dentro" de una provincia con código, recorre uno a uno los nombres de las ciudades y va asignando, siempre con el tope de 100
+for provincia, lista_ciudades in ciudades_base.items():
+    for nombre in lista_ciudades: #una vez "dentro" de una provincia con código, recorre uno a uno los nombres de las ciudades y va asignando, siempre con el tope de 100
         if n > num_ciudades:
             break
-        cod_ciudad = crear_codigo("ciudades", n)
-        ciudades.append((cod_ciudad, nombre_ciudad, nombre_provincia))
+        codigo_ciudad = crear_codigo("ciudades", n)
+        ciudades.append((codigo_ciudad, nombre, provincia))
         n += 1
 
 # print(ciudades)
@@ -187,12 +164,12 @@ n = 1
 codigos_ciudad = [c[0] for c in ciudades]
 
 for n in range(num_proveedores):
-    cod_proveedor = crear_codigo("proveedores", n + 1)
-    nombre_proveedor = fake.unique.company()
+    codigo_proveedor = crear_codigo("proveedores", n + 1)
+    nombre = fake.unique.company()
     direccion = fake.street_address()
-    cod_ciudad = random.choice(codigos_ciudad)
+    codigo_ciudad = random.choice(codigos_ciudad)
 
-    proveedores.append((cod_proveedor, nombre_proveedor, direccion, cod_ciudad))
+    proveedores.append((codigo_proveedor, nombre, direccion, codigo_ciudad))
 
 # print(proveedores)
 
@@ -333,14 +310,14 @@ for c in categorias:
     mapa_categorias[c[1]] = c[0] #genera un diccionario del tipo nombre_cat : cod_cat, así podemos buscar por nombre que es lo que tenemos en el catálogo
 
 for categoria, lista_piezas in catalogo.items():
-    for nombre_pieza in lista_piezas:
+    for nombre in lista_piezas:
         if n > num_piezas:
             break
-        cod_pieza = crear_codigo("piezas", n)
+        codigo_pieza = crear_codigo("piezas", n)
         color = random.choice(colores)
         precio = fake.pyfloat(right_digits=2, min_value=0.50, max_value=35.00) #podríamos complicarlo y poner rangos según categorías
-        cod_categoria = mapa_categorias[categoria]
-        piezas.append((cod_pieza, nombre_pieza, color, precio, cod_categoria))
+        codigo_categoria = mapa_categorias[categoria]
+        piezas.append((codigo_pieza, nombre, color, precio, codigo_categoria))
         n += 1
 
 # print(piezas)
@@ -349,14 +326,13 @@ for categoria, lista_piezas in catalogo.items():
 #codigo_suministro, codigo_proveedor, codigo_pieza, cantidad, fecha
 
 suministros =[]
-#Queremos que cada cod_suministro de una sola combinación de proveedor + pieza + fecha? o podemos dejar que haya un proveedor que pida la misma pieza en la misma fecha? (habría que hacerlo con un while)
 
 for n in range (num_suministros):
-    cod_suministro = crear_codigo("suministros", n + 1)
-    cod_proveedor = random.choice(proveedores)[0]
-    cod_pieza = random.choice(piezas)[0]
+    codigo_suministro = crear_codigo("suministros", n + 1)
+    codigo_proveedor = random.choice(proveedores)[0]
+    codigo_pieza = random.choice(piezas)[0]
     cantidad = fake.random_int(min=1, max=500)
     fecha = fake.date_between(start_date="-2y", end_date="today").isoformat() #aquí busqué "DateParseType" para entender cómo le tenía que poner la fecha
-    suministros.append((cod_suministro, cod_proveedor, cod_pieza, cantidad, fecha))
+    suministros.append((codigo_suministro, codigo_proveedor, codigo_pieza, cantidad, fecha))
 
 # print(suministros)
