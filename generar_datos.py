@@ -315,7 +315,7 @@ for categoria, lista_piezas in catalogo.items():
             break
         codigo_pieza = crear_codigo("piezas", n)
         color = random.choice(colores)
-        precio = fake.pyfloat(right_digits=2, min_value=0.50, max_value=35.00) #podríamos complicarlo y poner rangos según categorías
+        precio = round(random.uniform(0.50, 35.00), 2)
         codigo_categoria = mapa_categorias[categoria]
         piezas.append((codigo_pieza, nombre, color, precio, codigo_categoria))
         n += 1
