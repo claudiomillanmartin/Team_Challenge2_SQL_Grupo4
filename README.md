@@ -14,7 +14,7 @@ Descripción del proyecto: Resolución de un misterio de asesinato con SQL sobre
 |---|---|---|---|
 | Luz Maria Chaves | Scrum Master | Parte I (Murder Mystery), README y coordinación | [@luzma25](https://github.com/luzma25) |
 | Adrián Sánchez | Dev 1 | Parte II: diagrama, diseño y esquema SQL | [@AdriSanchezr](https://github.com/AdriSanchezr) |
-| Rocío de Moya García | Dev 2 | Parte II: datos sintéticos y tests de calidad | [@rociodemoya-rgb](https://github.com/rociodemoya-rgb) |
+| Rocío de Moya García | Dev 2 | Parte II: datos sintéticos y testsgit bt de calidad | [@rociodemoya-rgb](https://github.com/rociodemoya-rgb) |
 | Claudio Millán Martín | Dev 3 | Parte III: BigQuery | [@claudiomillanmartin](https://github.com/claudiomillanmartin) |
 
 
