@@ -127,7 +127,6 @@ Después abre `02_Modelo_Shoppy.ipynb` y ejecútalo (*Restart & Run All*). Los t
 
 ## Resultados y conclusiones
 
-Resume aquí los resultados más relevantes:
 - Parte I: el asesino es Jeremy Bowers, contratado por Miranda Priestly. Se llegó a ellos cruzando tablas con `JOIN` a partir de las pistas de los testigos.
 - Parte II: el modelo tiene cinco tablas en 3FN, con suministros como tabla intermedia de la relación N:M entre proveedores y piezas. La base de datos se genera desde cero con datos coherentes (cada ciudad en su provincia real, precios entre 0,50 y 35,00 €, fechas no futuras) y los tests de calidad devuelven 0 filas.
 - Parte III: las cinco tablas se cargaron en BigQuery con las mismas filas que en SQLite (6, 100, 30, 100 y 3.000) y los tests de calidad devuelven 0 filas. Sobre tres vistas de negocio respondimos a cinco preguntas, cada una con un coste de unos 0,1 MB. 
