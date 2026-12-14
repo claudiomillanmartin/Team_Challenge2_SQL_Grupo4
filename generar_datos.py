@@ -80,7 +80,7 @@ num_categorias = len(tipos_categoria)
 for n in range(num_categorias):
     codigo_categoria = crear_codigo("categorias", n + 1)
     nombre = tipos_categoria[n]
-    categorias.append((cod_categoria, nombre_categoria))
+    categorias.append((codigo_categoria, nombre))
 
 # print(categorias)
 
@@ -315,7 +315,7 @@ for categoria, lista_piezas in catalogo.items():
             break
         codigo_pieza = crear_codigo("piezas", n)
         color = random.choice(colores)
-        precio = fake.pyfloat(right_digits=2, min_value=0.50, max_value=35.00) #podríamos complicarlo y poner rangos según categorías
+        precio = round(random.uniform(0.50, 35.00), 2)
         codigo_categoria = mapa_categorias[categoria]
         piezas.append((codigo_pieza, nombre, color, precio, codigo_categoria))
         n += 1
@@ -333,6 +333,26 @@ for n in range (num_suministros):
     codigo_pieza = random.choice(piezas)[0]
     cantidad = fake.random_int(min=1, max=500)
     fecha = fake.date_between(start_date="-2y", end_date="today").isoformat() #aquí busqué "DateParseType" para entender cómo le tenía que poner la fecha
-    suministros.append((codigo_suministro, codigo_proveedor, codigo_pieza, cantidad, fecha))
+    suministros.append((codigo_suministro, codigo_proveedor, codigo_pieza, fecha, cantidad))
 
 # print(suministros)
+# Creamos la base de datos SQLite desde cero con el esquema y los datos
+import sqlite3
+from pathlib import Path
+
+Path("data").mkdir(exist_ok=True)
+ruta_db = Path("data/shoppy.db")
+ruta_db.unlink(missing_ok=True)  # así siempre empieza de cero
+
+conn = sqlite3.connect(ruta_db)
+conn.executescript(Path("sql/01_esquema.sql").read_text(encoding="utf-8"))
+
+conn.executemany("INSERT INTO categorias VALUES (?, ?)", categorias)
+conn.executemany("INSERT INTO ciudades VALUES (?, ?, ?)", ciudades)
+conn.executemany("INSERT INTO proveedores VALUES (?, ?, ?, ?)", proveedores)
+conn.executemany("INSERT INTO piezas VALUES (?, ?, ?, ?, ?)", piezas)
+conn.executemany("INSERT INTO suministros VALUES (?, ?, ?, ?, ?)", suministros)
+
+conn.commit()
+conn.close()
+print("Base de datos creada en", ruta_db)
