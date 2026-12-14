@@ -14,7 +14,7 @@ Descripción del proyecto: Resolución de un misterio de asesinato con SQL sobre
 |---|---|---|---|
 | Luz Maria Chaves | Scrum Master | Parte I (Murder Mystery), README y coordinación | [@luzma25](https://github.com/luzma25) |
 | Adrián Sánchez | Dev 1 | Parte II: diagrama, diseño y esquema SQL | [@AdriSanchezr](https://github.com/AdriSanchezr) |
-| Rocío de Moya García | Dev 2 | Parte II: datos sintéticos y testsgit bt de calidad | [@rociodemoya-rgb](https://github.com/rociodemoya-rgb) |
+| Rocío de Moya García | Dev 2 | Parte II: datos sintéticos y tests de calidad | [@rociodemoya-rgb](https://github.com/rociodemoya-rgb) |
 | Claudio Millán Martín | Dev 3 | Parte III: BigQuery | [@claudiomillanmartin](https://github.com/claudiomillanmartin) |
 
 
@@ -33,9 +33,12 @@ Resolvemos el caso encadenando consultas SQL sobre `data/sql-murder-mystery.db`:
 
 ### Parte II · Modelo de Shoppy (`02_Modelo_Shoppy.ipynb`)
 - Diagrama entidad-relación: `docs/modelo_shoppy.png`
-- Decisiones de diseño: relación N:M, normalización y tipos de datos (resumen breve).
+- Decisiones de diseño:
+    - Relación N:M entre proveedores y piezas, resuelta con la tabla intermedia `suministros`. Cada fila es una entrega (pieza, proveedor, fecha y cantidad) con su propia clave `id_suministro`, de modo que dos entregas de la misma pieza el mismo día quedan como registros distintos.
+    - Normalización hasta 3FN: `categorias` y `ciudades` van en tablas propias para no repetir el nombre de la categoría en cada pieza ni la provincia en cada proveedor.
+    - Tipos y restricciones: claves alfanuméricas en `TEXT` (formato `AAA####`), `precio` como `NUMERIC` y `cantidad` como `INTEGER`; `NOT NULL`, `UNIQUE` y `CHECK` para impedir vacíos, precios ≤ 0 y cantidades ≤ 0.
 - Esquema SQL: `sql/01_esquema.sql`
-- Datos sintéticos: `generar_datos.py` (Faker, con semilla fija)
+- Datos sintéticos: `generar_datos.py` (Faker, con semilla fija): 6 categorías, 100 ciudades, 30 proveedores, 100 piezas y 3.000 suministros.
 - Tests de calidad: `sql/02_tests_calidad.sql`
 
 ### Parte III · Shoppy en BigQuery (`03_Shoppy_BigQuery.ipynb`)
@@ -43,7 +46,7 @@ Resolvemos el caso encadenando consultas SQL sobre `data/sql-murder-mystery.db`:
 - Vistas: `sql/bigquery/02_vistas.sql`
 - Consultas de negocio: `sql/bigquery/03_consultas.sql`
 - Tests de calidad: `sql/bigquery/04_tests_calidad.sql`
-- **ID del proyecto de BigQuery:** `id-del-proyecto`
+- **ID del proyecto de BigQuery:** `shoppy-tc-grupo4`
 
 ---
 
@@ -101,13 +104,13 @@ Abre `01_Murder_Mystery.ipynb` y ejecútalo (*Restart & Run All*). Usa `data/sql
 Genera la base de datos de Shoppy desde cero:
 
 ```bash
-uv run python generar_datos.py
+uv run python generar_datos.py 
 ```
 
 Después abre `02_Modelo_Shoppy.ipynb` y ejecútalo (*Restart & Run All*). Los tests de `sql/02_tests_calidad.sql` deben devolver 0 filas.
 
 ### 4. Parte III
-1. Asegúrate de tener acceso al proyecto de BigQuery `id-del-proyecto`.
+1. Asegúrate de tener acceso al proyecto de BigQuery `shoppy-tc-grupo4`.
 2. Abre `03_Shoppy_BigQuery.ipynb`, ejecútalo e inicia sesión con tu cuenta de Google cuando se solicite.
 3. Los tests de `sql/bigquery/04_tests_calidad.sql` deben devolver 0 filas.
 
@@ -115,10 +118,10 @@ Después abre `02_Modelo_Shoppy.ipynb` y ejecútalo (*Restart & Run All*). Los t
 
 ## Flujo de trabajo en equipo
 
-- Una rama por issue, con el formato `tipo/numero-descripcion` (por ejemplo, `feature/4-esquema-sql`).
+- Una rama por issue, con el formato `tipo/numero-descripcion`.
 - Commits siguiendo [Conventional Commits](https://www.conventionalcommits.org/es/) (`feat:`, `fix:`, `docs:`, `test:`, `chore:`...).
 - `main` está protegida: todo entra mediante Pull Request con al menos 1 aprobación de otra persona.
-- Tareas gestionadas con Issues y un tablero Kanban en GitHub Projects.
+- Tareas gestionadas con Issues en GitHub Projects.
 
 ---
 
@@ -126,8 +129,8 @@ Después abre `02_Modelo_Shoppy.ipynb` y ejecútalo (*Restart & Run All*). Los t
 
 Resume aquí los resultados más relevantes:
 - Parte I: el asesino es Jeremy Bowers, contratado por Miranda Priestly. Se llegó a ellos cruzando tablas con `JOIN` a partir de las pistas de los testigos.
-- Parte II: decisiones de modelado más importantes.
-- Parte III: diferencias entre SQLite y BigQuery, y coste de las consultas.
+- Parte II: el modelo tiene cinco tablas en 3FN, con suministros como tabla intermedia de la relación N:M entre proveedores y piezas. La base de datos se genera desde cero con datos coherentes (cada ciudad en su provincia real, precios entre 0,50 y 35,00 €, fechas no futuras) y los tests de calidad devuelven 0 filas.
+- Parte III: las cinco tablas se cargaron en BigQuery con las mismas filas que en SQLite (6, 100, 30, 100 y 3.000) y los tests de calidad devuelven 0 filas. Sobre tres vistas de negocio respondimos a cinco preguntas, cada una con un coste de unos 0,1 MB. 
 
 
 ## Uso de IA
